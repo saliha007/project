@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ആശയവിനിമയ ബോർഡ് | AAC ആപ്പ്</title>
+    <!-- Child friendly fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Nunito:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dashboard-body user-theme">
+
+    <header class="dashboard-header user-header">
+        <div class="header-content">
+            <div class="user-greeting">
+                <span class="avatar">🌟</span>
+                <h2>നമസ്കാരം, {{ name }}!</h2>
+            </div>
+            <a href="/logout" class="btn btn-logout hover-bounce">👋 ലോഗ്ഔട്ട് (Logout)</a>
+        </div>
+    </header>
+
+    <main class="aac-main">
+        <!-- Sentence Builder Strip -->
+        <div class="speech-bar-container">
+            <div class="speech-bar" id="speech-bar">
+                <!-- Words appear here like magic -->
+            </div>
+            <div class="speech-controls">
+                <button id="speak-btn" class="btn btn-speak action-btn pulse-hover">
+                    <span class="icon">🔊</span> പറയൂ! (Say it!)
+                </button>
+                <button id="clear-btn" class="btn btn-clear action-btn hover-bounce">
+                    <span class="icon">✖️</span> മായ്ക്കുക (Clear)
+                </button>
+            </div>
+        </div>
+
+        <!-- View Toggles -->
+        <div class="view-toggles" style="display: flex; justify-content: center; gap: 1rem; margin-bottom: 2rem;">
+            <button id="toggle-grid-btn" class="btn"
+                style="background: var(--primary); color: white; border: 2px solid var(--primary);">🔠 ചിത്രങ്ങൾ
+                (Pictures)</button>
+            <button id="toggle-kb-btn" class="btn"
+                style="background: white; color: var(--text-main); border: 2px solid #cbd5e1;">⌨️ ടൈപ്പ് ചെയ്യുക
+                (Type)</button>
+        </div>
+
+        <!-- The Big Colorful Buttons -->
+        <div class="grid" id="word-grid">
+            {% for icon in icons %}
+            <div class="word-card {{ icon.type }} hover-bounce" data-word="{{ icon.word }}">
+                <div class="card-image-container">
+                    {% if icon.is_emoji %}
+                    <span class="card-emoji">{{ icon.content }}</span>
+                    {% else %}
+                    <img src="{{ url_for('static', filename='images/' + icon.content) }}" alt="{{ icon.word }}"
+                        class="card-uploaded-img">
+                    {% endif %}
+                </div>
+                <div class="card-text">{{ icon.word }}</div>
+            </div>
+            {% else %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
+                <h2>ഇതുവരെ വാക്കുകളൊന്നുമില്ല! കുറച്ച് ചേർക്കാൻ സഹായിയോട് ആവശ്യപ്പെടുക. (No words yet!)</h2>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- The Digital Keyboard (Malayalam) -->
+        <div class="keyboard-container" id="keyboard-container"
+            style="display: none; max-width: 900px; margin: 0 auto; background: white; padding: 2rem; border-radius: 24px; border: 4px dashed var(--secondary);">
+
+            <!-- Vowels (സ്വരങ്ങൾ) -->
+            <div class="kb-row">
+                <button class="kb-key hover-bounce" data-key="അ">അ</button>
+                <button class="kb-key hover-bounce" data-key="ആ">ആ</button>
+                <button class="kb-key hover-bounce" data-key="ഇ">ഇ</button>
+                <button class="kb-key hover-bounce" data-key="ഈ">ഈ</button>
+                <button class="kb-key hover-bounce" data-key="ഉ">ഉ</button>
+                <button class="kb-key hover-bounce" data-key="ഊ">ഊ</button>
+                <button class="kb-key hover-bounce" data-key="ഋ">ഋ</button>
+                <button class="kb-key hover-bounce" data-key="എ">എ</button>
+                <button class="kb-key hover-bounce" data-key="ഏ">ഏ</button>
+                <button class="kb-key hover-bounce" data-key="ഐ">ഐ</button>
+                <button class="kb-key hover-bounce" data-key="ഒ">ഒ</button>
+                <button class="kb-key hover-bounce" data-key="ഓ">ഓ</button>
+                <button class="kb-key hover-bounce" data-key="ഔ">ഔ</button>
+            </div>
+
+            <!-- Consonants (വ്യഞ്ജനങ്ങൾ) Row 1 -->
+            <div class="kb-row">
+                <button class="kb-key hover-bounce" data-key="ക">ക</button>
+                <button class="kb-key hover-bounce" data-key="ഖ">ഖ</button>
+                <button class="kb-key hover-bounce" data-key="ഗ">ഗ</button>
+                <button class="kb-key hover-bounce" data-key="ഘ">ഘ</button>
+                <button class="kb-key hover-bounce" data-key="ങ">ങ</button>
+                <button class="kb-key hover-bounce" data-key="ച">ച</button>
+                <button class="kb-key hover-bounce" data-key="ഛ">ഛ</button>
+                <button class="kb-key hover-bounce" data-key="ജ">ജ</button>
+                <button class="kb-key hover-bounce" data-key="ഝ">ഝ</button>
+                <button class="kb-key hover-bounce" data-key="ഞ">ഞ</button>
+            </div>
+
+            <!-- Consonants Row 2 -->
+            <div class="kb-row">
+                <button class="kb-key hover-bounce" data-key="ട">ട</button>
+                <button class="kb-key hover-bounce" data-key="ഠ">ഠ</button>
+                <button class="kb-key hover-bounce" data-key="ഡ">ഡ</button>
+                <button class="kb-key hover-bounce" data-key="ഢ">ഢ</button>
+                <button class="kb-key hover-bounce" data-key="ണ">ണ</button>
+                <button class="kb-key hover-bounce" data-key="ത">ത</button>
+                <button class="kb-key hover-bounce" data-key="ഥ">ഥ</button>
+                <button class="kb-key hover-bounce" data-key="ദ">ദ</button>
+                <button class="kb-key hover-bounce" data-key="ധ">ധ</button>
+                <button class="kb-key hover-bounce" data-key="ന">ന</button>
+            </div>
+
+            <!-- Consonants Row 3 & Vowel Signs/Modifiers -->
+            <div class="kb-row">
+                <button class="kb-key hover-bounce" data-key="പ">പ</button>
+                <button class="kb-key hover-bounce" data-key="ഫ">ഫ</button>
+                <button class="kb-key hover-bounce" data-key="ബ">ബ</button>
+                <button class="kb-key hover-bounce" data-key="ഭ">ഭ</button>
+                <button class="kb-key hover-bounce" data-key="മ">മ</button>
+                <button class="kb-key hover-bounce" data-key="യ">യ</button>
+                <button class="kb-key hover-bounce" data-key="ര">ര</button>
+                <button class="kb-key hover-bounce" data-key="ല">ല</button>
+                <button class="kb-key hover-bounce" data-key="വ">വ</button>
+                <button class="kb-key hover-bounce" data-key="ശ">ശ</button>
+            </div>
+
+            <!-- Consonants Row 4 & Action Keys -->
+            <div class="kb-row">
+                <button class="kb-key hover-bounce" data-key="ഷ">ഷ</button>
+                <button class="kb-key hover-bounce" data-key="സ">സ</button>
+                <button class="kb-key hover-bounce" data-key="ഹ">ഹ</button>
+                <button class="kb-key hover-bounce" data-key="ള">ള</button>
+                <button class="kb-key hover-bounce" data-key="ഴ">ഴ</button>
+                <button class="kb-key hover-bounce" data-key="റ">റ</button>
+                <button class="kb-key hover-bounce" data-key="ാ">ാ</button>
+                <button class="kb-key hover-bounce" data-key="ി">ി</button>
+                <button class="kb-key hover-bounce" data-key="ീ">ീ</button>
+                <button class="kb-key kb-action hover-bounce" data-key="BACKSPACE"
+                    style="background:#FFE66D; font-size: 1.2rem; min-width: 100px;">⌫ മായ്ക്കുക</button>
+            </div>
+
+            <div class="kb-row">
+                <button class="kb-key hover-bounce" data-key="്ര">്ര</button> <!-- Virama + Ra -->
+                <button class="kb-key hover-bounce" data-key="ു">ു</button>
+                <button class="kb-key hover-bounce" data-key="ൂ">ൂ</button>
+                <button class="kb-key hover-bounce" data-key="െ">െ</button>
+                <button class="kb-key hover-bounce" data-key="േ">േ</button>
+                <button class="kb-key hover-bounce" data-key="ൈ">ൈ</button>
+                <button class="kb-key hover-bounce" data-key="ൊ">ൊ</button>
+                <button class="kb-key hover-bounce" data-key="ോ">ോ</button>
+                <button class="kb-key hover-bounce" data-key="്">്</button> <!-- Chandrakkala -->
+                <button class="kb-key hover-bounce" data-key="ം">ം</button> <!-- Anusvara -->
+            </div>
+
+            <div class="kb-row" style="margin-top: 1rem;">
+                <button class="kb-key kb-space hover-bounce" data-key="SPACE"
+                    style="width: 80%; background: #88D49E; color: white; font-size: 1.5rem;">സ്പേസ് (Space - പുതിയ
+                    വാക്ക്)</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Include ResponsiveVoice for reliable TTS -->
+    <script src="https://code.responsivevoice.org/responsivevoice.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AAC സിസ്റ്റം | ലോഗിൻ</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Nunito:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="login-body">
+
+    <div class="login-container">
+        <div class="login-header">
+            <div class="login-icon">🗣️🌟</div>
+            <h1>ആശയവിനിമയ ആപ്പ്</h1>
+            <p>സ്വാഗതം! ദയവായി ലോഗിൻ ചെയ്യുക.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="flash-alert flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <form action="/" method="POST" class="login-form">
+            <div class="form-group">
+                <label for="username">👤 യൂസർനെയിം (Username)</label>
+                <input type="text" id="username" name="username" class="form-control" placeholder="യൂസർനെയിം നൽകുക"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">🔒 പാസ്‌വേഡ് (Password)</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="പാസ്‌വേഡ് നൽകുക"
+                    required>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" name="login_type" value="user" class="btn btn-user">🧒 കുട്ടി ലോഗിൻ</button>
+                <button type="submit" name="login_type" value="caregiver" class="btn btn-caregiver">🤝 സഹായി
+                    ലോഗിൻ</button>
+            </div>
+        </form>
+
+        <div class="login-hints">
+            <p style="margin-bottom: 1rem; font-size: 1.1rem;">അക്കൗണ്ട് ഇല്ലേ? <br><a href="{{ url_for('register') }}"
+                    style="color: var(--secondary); font-weight: bold; text-decoration: none;">✨ പുതിയ അക്കൗണ്ട്
+                    ഉണ്ടാക്കുക! ✨</a></p>
+            <p><strong>ഡെമോ അക്കൗണ്ടുകൾ:</strong></p>
+            <p>കുട്ടി: child1 / 123</p>
+            <p>സഹായി: admin1 / admin</p>
+        </div>
+    </div>
+
+</body>
+
+</html>

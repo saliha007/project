@@ -1,0 +1,68 @@
+{
+  "users": {
+    "child1": {
+      "password": "123",
+      "role": "user",
+      "name": "Timmy"
+    },
+    "admin1": {
+      "password": "admin",
+      "role": "caregiver",
+      "name": "Mom"
+    },
+    "sali": {
+      "password": "sali123",
+      "role": "caregiver",
+      "name": "saliha"
+    },
+    "dev": {
+      "password": "dev123",
+      "role": "user",
+      "name": "devs"
+    }
+  },
+  "icons": [
+    {
+      "id": "1",
+      "word": "വെള്ളം",
+      "type": "noun",
+      "is_emoji": true,
+      "content": "💧"
+    },
+    {
+      "id": "2",
+      "word": "ഭക്ഷണം",
+      "type": "noun",
+      "is_emoji": true,
+      "content": "🍔"
+    },
+    {
+      "id": "3",
+      "word": "സഹായം",
+      "type": "verb",
+      "is_emoji": true,
+      "content": "🤝"
+    },
+    {
+      "id": "4",
+      "word": "അതെ",
+      "type": "adjective",
+      "is_emoji": true,
+      "content": "👍"
+    },
+    {
+      "id": "5",
+      "word": "ഇല്ല",
+      "type": "adjective",
+      "is_emoji": true,
+      "content": "👎"
+    },
+    {
+      "id": "ef9d31e3-a433-4d41-8f5a-1499e0c322ca",
+      "word": "വെള്ളം",
+      "type": "noun",
+      "is_emoji": false,
+      "content": "ef9d31e3-a433-4d41-8f5a-1499e0c322ca_water.png"
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>സഹായി ഡാഷ്ബോർഡ് | AAC മാനേജ്മെന്റ്</title>
+    <!-- Include Emoji Picker library -->
+    <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@1/index.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dashboard-body admin-bg">
+
+    <header class="dashboard-header admin-header">
+        <div class="header-content">
+            <div class="user-greeting">
+                <span class="avatar">👩‍🏫</span>
+                <h2>മാനേജ്മെന്റ് പോർട്ടൽ - {{ name }}</h2>
+            </div>
+            <a href="/logout" class="btn btn-outline btn-logout">ലോഗ്ഔട്ട് (Logout)</a>
+        </div>
+    </header>
+
+    <main class="admin-main">
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages" style="margin-bottom: 2rem;">
+            {% for category, message in messages %}
+            <div class="flash-alert flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+
+        <!-- Add New Word Form -->
+        <div class="admin-panel" style="margin-bottom: 2rem;">
+            <div class="panel-header">
+                <h3>+ പുതിയ ചിത്രമോ ചിഹ്നമോ ചേർക്കുക (Add New Image/Symbol)</h3>
+            </div>
+            <form action="{{ url_for('add_icon') }}" method="POST" enctype="multipart/form-data" class="upload-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="word">വാക്ക് / വാചകം (Word/Phrase)</label>
+                        <input type="text" id="word" name="word" class="form-control" autocomplete="off" required
+                            placeholder="ഉദാഹരണത്തിന്: വെള്ളം">
+                    </div>
+                    <div class="form-group">
+                        <label for="category">വിഭാഗം (Category)</label>
+                        <select id="category" name="category" class="form-control" required>
+                            <option value="noun">നാമം - നീല (Noun)</option>
+                            <option value="verb">ക്രിയ - ഓറഞ്ച് (Verb)</option>
+                            <option value="adjective">നാമവിശേഷണം - ചുവപ്പ് (Adjective)</option>
+                            <option value="pronoun">സർവ്വനാമം - പർപ്പിൾ (Pronoun)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row upload-row">
+                    <div class="form-group">
+                        <label for="image">ചിത്രം അപ്‌ലോഡ് ചെയ്യുക (Upload Custom Image)</label>
+                        <input type="file" id="image" name="image" class="form-control" accept="image/*">
+                    </div>
+                    <div class="form-group or-divider">
+                        <span>അല്ലെങ്കിൽ (OR)</span>
+                    </div>
+                    <div class="form-group" style="position: relative;">
+                        <label for="emoji_text">ഇമോജി ഉപയോഗിക്കുക (Fallback Emoji)</label>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="text" id="emoji_text" name="emoji_text" class="form-control" maxlength="4"
+                                placeholder="ഉദാഹരണത്തിന്: 🥛" style="flex: 1;">
+                            <button type="button" id="emoji-btn" class="btn"
+                                style="padding: 0.8rem; border: 2px solid #cbd5e1; background: white; border-radius: 8px;">😀</button>
+                        </div>
+
+                        <!-- The Hidden Emoji Picker Popup -->
+                        <div id="emoji-picker-container"
+                            style="display: none; position: absolute; top: 100%; right: 0; z-index: 1000; box-shadow: 0 10px 25px rgba(0,0,0,0.2); border-radius: 12px; margin-top: 0.5rem;">
+                            <emoji-picker></emoji-picker>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">AAC സിസ്റ്റത്തിലേക്ക് സേവ്
+                    ചെയ്യുക (Save Word)</button>
+            </form>
+        </div>
+
+        <!-- Vocabulary Data Table -->
+        <div class="admin-panel">
+            <div class="panel-header">
+                <h3>നിലവിലെ വാക്കുകൾ (Manage Vocabulary)</h3>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ചിത്രം (Image/Emoji)</th>
+                            <th>വാക്ക് (Word)</th>
+                            <th>വിഭാഗം (Category)</th>
+                            <th>പ്രവർത്തികൾ (Actions)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for icon in icons %}
+                        <tr>
+                            <td class="td-icon">
+                                {% if icon.is_emoji %}
+                                <span class="table-emoji">{{ icon.content }}</span>
+                                {% else %}
+                                <img src="{{ url_for('static', filename='images/' + icon.content) }}"
+                                    alt="{{ icon.word }}" class="table-uploaded-img">
+                                {% endif %}
+                            </td>
+                            <td class="td-word"><strong>{{ icon.word }}</strong></td>
+                            <td><span class="badge badge-{{ icon.type }}">{{ icon.type|capitalize }}</span></td>
+                            <td class="td-actions">
+                                <form action="{{ url_for('delete_icon', item_id=icon.id) }}" method="POST"
+                                    style="display:inline;"
+                                    onsubmit="return confirm('നിങ്ങൾക്ക് തീർച്ചയായും ഇത് ഇല്ലാതാക്കണോ? (Are you sure?)');">
+                                    <button type="submit" class="btn-icon delete"
+                                        title="മായ്ക്കുക (Delete)">🗑️</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" style="text-align:center; padding: 2rem;">ഇതുവരെ വാക്കുകളൊന്നുമില്ല! മുകളിൽ
+                                ഫോം ഉപയോഗിച്ച് ഒരെണ്ണം ചേർക്കുക. (No words found. Add one above!)</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Include ResponsiveVoice for reliable TTS -->
+    <script src="https://code.responsivevoice.org/responsivevoice.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    <!-- Caregiver Emoji Logic -->
+    <script>
+        const emojiBtn = document.getElementById('emoji-btn');
+        const emojiPickerContainer = document.getElementById('emoji-picker-container');
+        const emojiInput = document.getElementById('emoji_text');
+        const picker = document.querySelector('emoji-picker');
+
+        if (emojiBtn && picker) {
+            // Toggle picker
+            emojiBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const isHidden = emojiPickerContainer.style.display === 'none';
+                emojiPickerContainer.style.display = isHidden ? 'block' : 'none';
+            });
+
+            // Listen for emoji selection
+            picker.addEventListener('emoji-click', event => {
+                emojiInput.value = event.detail.unicode;
+                emojiPickerContainer.style.display = 'none'; // hide after picking
+            });
+
+            // Close when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!emojiBtn.contains(e.target) && !emojiPickerContainer.contains(e.target)) {
+                    emojiPickerContainer.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
